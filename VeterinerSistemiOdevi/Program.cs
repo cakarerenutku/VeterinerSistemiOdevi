@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using VeterinerSistemiOdevi.Data;
-
+using VeterinerSistemiOdevi.Services.Interfaces;
+using VeterinerSistemiOdevi.Services.Implementations;
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
