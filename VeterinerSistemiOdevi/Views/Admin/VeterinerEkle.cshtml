@@ -1,0 +1,68 @@
+﻿@model VeterinerSistemiOdevi.Models.ViewModels.VeterinerOlusturViewModel
+@using VeterinerSistemiOdevi.Models.Entities
+@{
+    ViewData["Title"] = "Yeni Veteriner Hekim Ekle";
+    var klinikler = ViewBag.Klinikler as List<Klinik> ?? new List<Klinik>();
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new List<Hizmet>();
+}
+
+<h2>Yeni Veteriner Hekim Tanımla</h2>
+<form asp-action="VeterinerEkle" method="post" class="mt-3 col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="AdSoyad" class="form-label"></label>
+        <input asp-for="AdSoyad" class="form-control" placeholder="Dr. Ahmet Yılmaz" />
+        <span asp-validation-for="AdSoyad" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" placeholder="hekim@vetklinik.com" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="KlinikId" class="form-label"></label>
+        <select asp-for="KlinikId" class="form-select">
+            @foreach (var k in klinikler)
+            {
+                <option value="@k.Id">@k.Ad</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="UzmanlikAlani" class="form-label"></label>
+        <input asp-for="UzmanlikAlani" class="form-control" placeholder="Cerrahi, Dahiliye, Aşı ve Koruyucu Hekimlik..." />
+        <span asp-validation-for="UzmanlikAlani" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Verebileceği Hizmetler</label>
+        @if (!hizmetler.Any())
+        {
+            <p class="text-muted small">Önce Hizmetler menüsünden hizmet tanımlayabilirsiniz.</p>
+        }
+        @foreach (var h in hizmetler)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SeciliHizmetIdleri" value="@h.Id" id="hizmet_@h.Id" />
+                <label class="form-check-label" for="hizmet_@h.Id">@h.Ad (@h.SureDakika dk - @h.Ucret.ToString("C2"))</label>
+            </div>
+        }
+    </div>
+
+    <button type="submit" class="btn btn-primary">Veteriner Oluştur</button>
+    <a asp-action="Veterinerler" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

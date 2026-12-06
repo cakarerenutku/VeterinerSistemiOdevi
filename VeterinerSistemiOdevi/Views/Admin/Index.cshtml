@@ -1,0 +1,79 @@
+﻿@model VeterinerSistemiOdevi.Models.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<h2 class="mb-4">Yönetim Paneli (Admin)</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-primary h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Klinikler</h6>
+                <h3>@Model.KlinikSayisi</h3>
+                <a asp-action="Klinikler" class="btn btn-sm btn-outline-primary mt-2">Klinikleri Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-success h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Hizmetler</h6>
+                <h3>@Model.HizmetSayisi</h3>
+                <a asp-action="Hizmetler" class="btn btn-sm btn-outline-success mt-2">Hizmetleri Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-info h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Veteriner Hekimler</h6>
+                <h3>@Model.VeterinerSayisi</h3>
+                <a asp-action="Veterinerler" class="btn btn-sm btn-outline-info mt-2">Hekimleri Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-dark h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Toplam Randevu</h6>
+                <h3>@Model.RandevuSayisi</h3>
+                <span class="badge bg-secondary mt-2">Sistem Geneli</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">Hizmet Bazlı Ciro ve Randevu Raporu</h5>
+    </div>
+    <div class="card-body">
+        @if (!Model.HizmetCiroRaporu.Any())
+        {
+            <p class="text-muted mb-0">Henüz onaylanmış veya tamamlanmış randevu bulunmamaktadır.</p>
+        }
+        else
+        {
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Hizmet Adı</th>
+                        <th>Onaylı/Tamamlanan Randevu</th>
+                        <th>Toplam Ciro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.HizmetCiroRaporu)
+                    {
+                        <tr>
+                            <td>@item.HizmetAdi</td>
+                            <td>@item.ToplamRandevuSayisi</td>
+                            <td class="fw-bold">@item.ToplamCiro.ToString("C2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
