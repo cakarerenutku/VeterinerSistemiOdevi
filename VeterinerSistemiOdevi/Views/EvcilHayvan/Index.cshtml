@@ -1,0 +1,59 @@
+﻿@model List<VeterinerSistemiOdevi.Models.Entities.EvcilHayvan>
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Evcil Hayvanlarım</h2>
+    <a asp-action="Ekle" class="btn btn-primary">+ Yeni Evcil Hayvan Ekle</a>
+</div>
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success">@TempData["Basari"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Henüz kayıtlı bir evcil hayvanınız bulunmuyor. Randevu alabilmek ve aşı takibi yapabilmek için ilk kaydınızı oluşturun.
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var h in Model)
+        {
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrWhiteSpace(h.FotografYolu))
+                    {
+                        <img src="@h.FotografYolu" class="card-img-top" alt="@h.Ad" style="height: 200px; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <div class="bg-light text-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <span class="fs-5">@h.Tur - @h.Ad</span>
+                        </div>
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@h.Ad</h5>
+                        <p class="card-text mb-1"><strong>Tür / Irk:</strong> @h.Tur / @h.Irk</p>
+                        <p class="card-text mb-1"><strong>Doğum Tarihi:</strong> @string.Format("{0:dd.MM.yyyy}", h.DogumTarihi)</p>
+                        <p class="card-text mb-2"><strong>Kilo:</strong> @string.Format("{0:0.##} kg", h.Kilo)</p>
+                        <span class="badge bg-info text-dark">Kayıtlı Aşı: @h.AsiKayitlari.Count</span>
+                    </div>
+                    <div class="card-footer bg-white d-flex justify-content-between">
+                        <a asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-success">Aşı Takvimi & Detay</a>
+                        <div>
+                            <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                            <form asp-action="Sil" asp-route-id="@h.Id" method="post" class="d-inline" onsubmit="return confirm('@h.Ad kaydı silinsin mi?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

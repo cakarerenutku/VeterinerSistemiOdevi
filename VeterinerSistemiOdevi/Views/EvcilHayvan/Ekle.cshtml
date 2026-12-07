@@ -1,0 +1,44 @@
+﻿@model VeterinerSistemiOdevi.Models.Entities.EvcilHayvan
+@{
+    ViewData["Title"] = "Yeni Evcil Hayvan Ekle";
+}
+
+<h2>Yeni Evcil Hayvan Ekle</h2>
+<form asp-action="Ekle" method="post" enctype="multipart/form-data" class="mt-3 col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="Ad" class="form-label">Adı</label>
+        <input asp-for="Ad" class="form-control" placeholder="Örn: Pamuk, Karabaş" required />
+    </div>
+
+    <div class="row mb-3">
+        <div class="col">
+            <label asp-for="Tur" class="form-label">Türü</label>
+            <input asp-for="Tur" class="form-control" placeholder="Kedi, Köpek, Kuş..." required />
+        </div>
+        <div class="col">
+            <label asp-for="Irk" class="form-label">Irkı</label>
+            <input asp-for="Irk" class="form-control" placeholder="Tekir, Golden Retriever..." required />
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col">
+            <label asp-for="DogumTarihi" class="form-label">Doğum Tarihi</label>
+            <input asp-for="DogumTarihi" type="date" class="form-control" required />
+        </div>
+        <div class="col">
+            <label asp-for="Kilo" class="form-label">Kilo (kg)</label>
+            <input asp-for="Kilo" type="number" step="0.1" min="0.1" class="form-control" required />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Fotoğraf (İsteğe Bağlı)</label>
+        <input type="file" name="fotograf" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>

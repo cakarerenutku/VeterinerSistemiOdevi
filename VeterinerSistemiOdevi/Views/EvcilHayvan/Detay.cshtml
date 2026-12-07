@@ -1,0 +1,150 @@
+﻿@model VeterinerSistemiOdevi.Models.Entities.EvcilHayvan
+@using VeterinerSistemiOdevi.Models.DTOs
+@{
+    ViewData["Title"] = $"{Model.Ad} - Sağlık ve Aşı Takvimi";
+    var asiTakvimi = ViewBag.AsiTakvimi as List<AsiTakvimiDto> ?? new List<AsiTakvimiDto>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@Model.Ad - Sağlık Kartı ve Aşı Takvimi</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">Hayvanlarıma Dön</a>
+</div>
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success">@TempData["Basari"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            @if (!string.IsNullOrWhiteSpace(Model.FotografYolu))
+            {
+                <img src="@Model.FotografYolu" class="card-img-top" alt="@Model.Ad" style="max-height: 240px; object-fit: cover;" />
+            }
+            <div class="card-body">
+                <h4 class="card-title">@Model.Ad</h4>
+                <ul class="list-group list-group-flush mt-3">
+                    <li class="list-group-item"><strong>Tür:</strong> @Model.Tur</li>
+                    <li class="list-group-item"><strong>Irk:</strong> @Model.Irk</li>
+                    <li class="list-group-item"><strong>Doğum Tarihi:</strong> @string.Format("{0:dd.MM.yyyy}", Model.DogumTarihi)</li>
+                    <li class="list-group-item"><strong>Kilo:</strong> @string.Format("{0:0.##} kg", Model.Kilo)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Aşı Takvimi</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="AsiEkle" method="post" class="row g-2 align-items-end mb-4">
+                    <input type="hidden" name="evcilHayvanId" value="@Model.Id" />
+                    <div class="col-md-4">
+                        <label class="form-label">Aşı Adı</label>
+                        <input type="text" name="asiAdi" class="form-control" placeholder="Örn: Kuduz, Karma" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Yapıldığı Tarih</label>
+                        <input type="date" name="yapildigiTarih" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Sonraki Doz Tarihi</label>
+                        <input type="date" name="sonrakiDozTarihi" class="form-control" />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success w-100">Ekle</button>
+                    </div>
+                </form>
+
+                @if (!asiTakvimi.Any())
+                {
+                    <p class="text-muted mb-0">Bu evcil hayvan için henüz aşı kaydı girilmemiş.</p>
+                }
+                else
+                {
+                    <table class="table table-bordered table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Aşı Adı</th>
+                                <th>Yapıldığı Tarih</th>
+                                <th>Sonraki Doz</th>
+                                <th>Durum</th>
+                                <th style="width: 80px;">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var asi in asiTakvimi)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@asi.AsiAdi</td>
+                                    <td>@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                    <td>@(asi.SonrakiDozTarihi.HasValue ? asi.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy") : "-")</td>
+                                    <td>
+                                        @if (asi.YaklasiyorMu)
+                                        {
+                                            <span class="badge bg-warning text-dark">Planlı / Yaklaşıyor</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Tamamlandı</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <form asp-action="AsiSil" method="post" onsubmit="return confirm('Aşı kaydı silinsin mi?');">
+                                            <input type="hidden" name="asiId" value="@asi.AsiId" />
+                                            <input type="hidden" name="evcilHayvanId" value="@Model.Id" />
+                                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Muayene ve Randevu Geçmişi</h5>
+            </div>
+            <div class="card-body">
+                @if (!Model.Randevular.Any())
+                {
+                    <p class="text-muted mb-0">Henüz randevu kaydı bulunmamaktadır.</p>
+                }
+                else
+                {
+                    <table class="table table-sm table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Hizmet</th>
+                                <th>Durum</th>
+                                <th>Muayene Notu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in Model.Randevular.OrderByDescending(x => x.RandevuBaslangic))
+                            {
+                                <tr>
+                                    <td>@r.RandevuBaslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@(r.Hizmet?.Ad ?? "-")</td>
+                                    <td><span class="badge bg-primary">@r.Durum</span></td>
+                                    <td>@(string.IsNullOrWhiteSpace(r.MuayeneNotu) ? "-" : r.MuayeneNotu)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
