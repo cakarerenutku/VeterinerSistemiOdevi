@@ -1,0 +1,66 @@
+﻿@model List<VeterinerSistemiOdevi.Models.DTOs.RandevuDetayDto>
+@using VeterinerSistemiOdevi.Models.Enums
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Randevularım</h2>
+    <a asp-action="Olustur" class="btn btn-primary">+ Yeni Randevu Al</a>
+</div>
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success">@TempData["Basari"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Henüz oluşturulmuş bir randevunuz bulunmamaktadır. Uygun hekim saatlerini görmek için yeni randevu alabilirsiniz.
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Tarih & Saat</th>
+                <th>Evcil Hayvan</th>
+                <th>Hizmet</th>
+                <th>Veteriner Hekim</th>
+                <th>Süre / Ücret</th>
+                <th>Durum</th>
+                <th style="width: 110px;">Detay</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                var rozet = r.Durum switch
+                {
+                    RandevuDurumu.Bekliyor => "bg-warning text-dark",
+                    RandevuDurumu.Onaylandi => "bg-success",
+                    RandevuDurumu.Tamamlandi => "bg-primary",
+                    _ => "bg-danger"
+                };
+
+                <tr>
+                    <td>@r.RandevuBaslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td class="fw-semibold">@r.EvcilHayvanAdi</td>
+                    <td>@r.HizmetAdi</td>
+                    <td>@r.VeterinerAdi</td>
+                    <td>@r.SureDakika dk / @r.Ucret.ToString("C2")</td>
+                    <td><span class="badge @rozet">@r.Durum</span></td>
+                    <td>
+                        <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-dark">Görüntüle</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

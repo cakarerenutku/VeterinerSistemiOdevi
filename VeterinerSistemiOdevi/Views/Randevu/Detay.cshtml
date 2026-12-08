@@ -1,0 +1,26 @@
+﻿@model VeterinerSistemiOdevi.Models.DTOs.RandevuDetayDto
+@{
+    ViewData["Title"] = "Randevu Detayı";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Randevu Detayı (#@Model.Id)</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">Randevularıma Dön</a>
+</div>
+
+<div class="card shadow-sm col-md-7">
+    <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item"><strong>Evcil Hayvan:</strong> @Model.EvcilHayvanAdi</li>
+            <li class="list-group-item"><strong>Hizmet:</strong> @Model.HizmetAdi</li>
+            <li class="list-group-item"><strong>Veteriner Hekim:</strong> @Model.VeterinerAdi</li>
+            <li class="list-group-item"><strong>Tarih ve Saat:</strong> @Model.RandevuBaslangic.ToString("dd.MM.yyyy HH:mm") (@Model.SureDakika dk)</li>
+            <li class="list-group-item"><strong>Ücret:</strong> @Model.Ucret.ToString("C2")</li>
+            <li class="list-group-item"><strong>Durum:</strong> <span class="badge bg-primary">@Model.Durum</span></li>
+            <li class="list-group-item">
+                <strong>Hekim Muayene Notu:</strong><br />
+                <span class="text-muted">@(string.IsNullOrWhiteSpace(Model.MuayeneNotu) ? "Henüz muayene notu girilmemiş." : Model.MuayeneNotu)</span>
+            </li>
+        </ul>
+    </div>
+</div>

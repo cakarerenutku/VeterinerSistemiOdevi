@@ -1,0 +1,113 @@
+﻿@model List<VeterinerSistemiOdevi.Models.DTOs.UygunSaatDto>
+@using VeterinerSistemiOdevi.Models.Entities
+@{
+    ViewData["Title"] = "Yeni Randevu Al";
+    var hayvanlar = ViewBag.Hayvanlar as List<EvcilHayvan> ?? new List<EvcilHayvan>();
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new List<Hizmet>();
+    int seciliHizmetId = ViewBag.SeciliHizmetId ?? 0;
+    string seciliTarih = ViewBag.SeciliTarih ?? DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Yeni Randevu Oluştur</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">Randevularıma Dön</a>
+</div>
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+@if (!hayvanlar.Any())
+{
+    <div class="alert alert-warning">
+        Randevu oluşturabilmek için önce sistemde kayıtlı bir evcil hayvanınız olmalıdır.
+        <a asp-controller="EvcilHayvan" asp-action="Ekle" class="alert-link">Buradan evcil hayvan ekleyin.</a>
+    </div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">1. Hizmet ve Tarih Seçimi</h5>
+    </div>
+    <div class="card-body">
+        <form asp-action="Olustur" method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label">Almak İstediğiniz Hizmet</label>
+                <select name="hizmetId" class="form-select" required>
+                    @foreach (var h in hizmetler)
+                    {
+                        if (h.Id == seciliHizmetId)
+                        {
+                            <option value="@h.Id" selected>@h.Ad (@h.SureDakika dk - @h.Ucret.ToString("C2"))</option>
+                        }
+                        else
+                        {
+                            <option value="@h.Id">@h.Ad (@h.SureDakika dk - @h.Ucret.ToString("C2"))</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Randevu Tarihi</label>
+                <input type="date" name="tarih" value="@seciliTarih" min="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Uygun Saatleri Getir</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0">2. Müsait Hekim ve Saat Aralığı Seçimi (@seciliTarih)</h5>
+    </div>
+    <div class="card-body">
+        @if (!Model.Any())
+        {
+            <p class="text-muted mb-0">
+                Seçilen hizmet ve tarih için uygun çalışma saati bulunamadı. Farklı bir tarih veya hizmet seçerek tekrar deneyebilirsiniz.
+            </p>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var slot in Model)
+                {
+                    <div class="col-md-4">
+                        <div class="card h-100 border-success">
+                            <div class="card-body">
+                                <h6 class="card-title mb-1">@slot.VeterinerAdi</h6>
+                                <p class="text-muted small mb-2">@slot.UzmanlikAlani</p>
+                                <p class="fw-bold text-success mb-3">
+                                    Saat: @slot.BaslangicSaati - @slot.BitisSaati
+                                </p>
+
+                                <form asp-action="Olustur" method="post">
+                                    <input type="hidden" name="veterinerId" value="@slot.VeterinerId" />
+                                    <input type="hidden" name="hizmetId" value="@seciliHizmetId" />
+                                    <input type="hidden" name="tarih" value="@seciliTarih" />
+                                    <input type="hidden" name="baslangicSaati" value="@slot.BaslangicSaati" />
+
+                                    <div class="mb-2">
+                                        <select name="evcilHayvanId" class="form-select form-select-sm" required>
+                                            @foreach (var pet in hayvanlar)
+                                            {
+                                                <option value="@pet.Id">@pet.Ad (@pet.Tur)</option>
+                                            }
+                                        </select>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-sm btn-success w-100" @(hayvanlar.Any() ? "" : "disabled")>
+                                        Bu Saate Randevu Al
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
