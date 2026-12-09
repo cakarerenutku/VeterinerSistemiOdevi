@@ -3,12 +3,13 @@
     ViewData["Title"] = "Veteriner Hekimler";
 }
 
+<partial name="_AdminTabs" />
+
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Veteriner Hekimler</h2>
-    <div>
-        <a asp-action="Index" class="btn btn-outline-secondary me-2">Panele Dön</a>
-        <a asp-action="VeterinerEkle" class="btn btn-info text-white">+ Yeni Veteriner Hekim Ekle</a>
-    </div>
+    <h4 class="fw-bold mb-0">Veteriner Hekim Kadrosu</h4>
+    <a asp-action="VeterinerEkle" class="btn btn-info text-white">
+        <i class="bi bi-person-plus me-1"></i> Yeni Veteriner Hekim Ekle
+    </a>
 </div>
 
 @if (TempData["Basari"] != null)
@@ -16,30 +17,36 @@
     <div class="alert alert-success">@TempData["Basari"]</div>
 }
 
-<table class="table table-bordered table-hover">
-    <thead class="table-dark">
-        <tr>
-            <th>Ad Soyad</th>
-            <th>Uzmanlık Alanı</th>
-            <th>Klinik</th>
-            <th>Verdiği Hizmetler</th>
-            <th style="width: 210px;">İşlemler</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var v in Model)
-        {
-            <tr>
-                <td>@v.AdSoyad</td>
-                <td>@v.UzmanlikAlani</td>
-                <td>@v.KlinikAdi</td>
-                <td>
-                    @(v.VerdigiHizmetler.Any() ? string.Join(", ", v.VerdigiHizmetler) : "Henüz hizmet atanmadı")
-                </td>
-                <td>
-                    <a asp-action="VeterinerDetay" asp-route-id="@v.Id" class="btn btn-sm btn-primary">Hizmet & Saatler</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Uzmanlık Alanı</th>
+                    <th>Klinik</th>
+                    <th>Verdiği Hizmetler</th>
+                    <th style="width: 190px;">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@v.AdSoyad</td>
+                        <td><span class="badge bg-primary bg-opacity-10 text-primary">@v.UzmanlikAlani</span></td>
+                        <td>@v.KlinikAdi</td>
+                        <td>
+                            @(v.VerdigiHizmetler.Any() ? string.Join(", ", v.VerdigiHizmetler) : "Henüz hizmet atanmadı")
+                        </td>
+                        <td>
+                            <a asp-action="VeterinerDetay" asp-route-id="@v.Id" class="btn btn-sm btn-primary">
+                                <i class="bi bi-sliders me-1"></i> Hizmet & Saatler
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

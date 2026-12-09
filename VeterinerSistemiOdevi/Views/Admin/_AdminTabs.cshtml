@@ -1,0 +1,39 @@
+﻿@{
+    var activeAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+    <div>
+        <h2 class="fw-bold mb-1">Admin Yönetim Paneli</h2>
+        <p class="text-muted small mb-0">Klinik, hizmet, hekim kadrosu ve finansal raporları sekmeler üzerinden yönetin.</p>
+    </div>
+</div>
+
+<div class="admin-tabs-wrapper mb-4">
+    <ul class="nav nav-pills nav-fill flex-column flex-sm-row gap-1">
+        <li class="nav-item">
+            <a class="nav-link @(activeAction == "Index" ? "active" : "")"
+               asp-controller="Admin" asp-action="Index">
+                <i class="bi bi-bar-chart-line me-1"></i> Genel Bakış & Ciro
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(activeAction.StartsWith("Klinik") ? "active" : "")"
+               asp-controller="Admin" asp-action="Klinikler">
+                <i class="bi bi-building me-1"></i> Klinikler
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(activeAction.StartsWith("Hizmet") ? "active" : "")"
+               asp-controller="Admin" asp-action="Hizmetler">
+                <i class="bi bi-bag-heart me-1"></i> Hizmetler
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(activeAction.StartsWith("Veteriner") ? "active" : "")"
+               asp-controller="Admin" asp-action="Veterinerler">
+                <i class="bi bi-person-badge me-1"></i> Veteriner Hekimler
+            </a>
+        </li>
+    </ul>
+</div>

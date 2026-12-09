@@ -3,50 +3,71 @@
     ViewData["Title"] = "Admin Paneli";
 }
 
-<h2 class="mb-4">Yönetim Paneli (Admin)</h2>
+<partial name="_AdminTabs" />
 
 <div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card border-primary h-100">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card border-start border-primary border-4 h-100">
             <div class="card-body">
-                <h6 class="text-muted">Klinikler</h6>
-                <h3>@Model.KlinikSayisi</h3>
-                <a asp-action="Klinikler" class="btn btn-sm btn-outline-primary mt-2">Klinikleri Yönet</a>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-semibold">Klinikler</span>
+                        <h2 class="fw-bold mb-0 mt-1">@Model.KlinikSayisi</h2>
+                    </div>
+                    <i class="bi bi-building fs-1 text-primary opacity-25"></i>
+                </div>
+                <a asp-action="Klinikler" class="btn btn-sm btn-outline-primary mt-3 w-100">Sekmeye Git</a>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-success h-100">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card border-start border-success border-4 h-100">
             <div class="card-body">
-                <h6 class="text-muted">Hizmetler</h6>
-                <h3>@Model.HizmetSayisi</h3>
-                <a asp-action="Hizmetler" class="btn btn-sm btn-outline-success mt-2">Hizmetleri Yönet</a>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-semibold">Hizmetler</span>
+                        <h2 class="fw-bold mb-0 mt-1">@Model.HizmetSayisi</h2>
+                    </div>
+                    <i class="bi bi-bag-heart fs-1 text-success opacity-25"></i>
+                </div>
+                <a asp-action="Hizmetler" class="btn btn-sm btn-outline-success mt-3 w-100">Sekmeye Git</a>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-info h-100">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card border-start border-info border-4 h-100">
             <div class="card-body">
-                <h6 class="text-muted">Veteriner Hekimler</h6>
-                <h3>@Model.VeterinerSayisi</h3>
-                <a asp-action="Veterinerler" class="btn btn-sm btn-outline-info mt-2">Hekimleri Yönet</a>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-semibold">Veterinerler</span>
+                        <h2 class="fw-bold mb-0 mt-1">@Model.VeterinerSayisi</h2>
+                    </div>
+                    <i class="bi bi-person-badge fs-1 text-info opacity-25"></i>
+                </div>
+                <a asp-action="Veterinerler" class="btn btn-sm btn-outline-info mt-3 w-100">Sekmeye Git</a>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-dark h-100">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card border-start border-warning border-4 h-100">
             <div class="card-body">
-                <h6 class="text-muted">Toplam Randevu</h6>
-                <h3>@Model.RandevuSayisi</h3>
-                <span class="badge bg-secondary mt-2">Sistem Geneli</span>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-semibold">Toplam Randevu</span>
+                        <h2 class="fw-bold mb-0 mt-1">@Model.RandevuSayisi</h2>
+                    </div>
+                    <i class="bi bi-calendar2-check fs-1 text-warning opacity-25"></i>
+                </div>
+                <span class="badge bg-light text-dark border mt-3 w-100 py-2">Sistem Geneli</span>
             </div>
         </div>
     </div>
 </div>
 
-<div class="card shadow-sm">
-    <div class="card-header bg-dark text-white">
-        <h5 class="mb-0">Hizmet Bazlı Ciro ve Randevu Raporu</h5>
+<div class="card">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-cash-coin text-success me-2"></i>Hizmet Bazlı Ciro ve Randevu Raporu</span>
+        <span class="badge bg-success bg-opacity-10 text-success">Onaylı & Tamamlanan</span>
     </div>
     <div class="card-body">
         @if (!Model.HizmetCiroRaporu.Any())
@@ -55,25 +76,27 @@
         }
         else
         {
-            <table class="table table-striped mb-0">
-                <thead>
-                    <tr>
-                        <th>Hizmet Adı</th>
-                        <th>Onaylı/Tamamlanan Randevu</th>
-                        <th>Toplam Ciro</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model.HizmetCiroRaporu)
-                    {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
                         <tr>
-                            <td>@item.HizmetAdi</td>
-                            <td>@item.ToplamRandevuSayisi</td>
-                            <td class="fw-bold">@item.ToplamCiro.ToString("C2")</td>
+                            <th>Hizmet Adı</th>
+                            <th>Onaylı / Tamamlanan Randevu</th>
+                            <th>Toplam Ciro</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.HizmetCiroRaporu)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.HizmetAdi</td>
+                                <td><span class="badge bg-secondary">@item.ToplamRandevuSayisi adet</span></td>
+                                <td class="fw-bold text-success">@item.ToplamCiro.ToString("C2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         }
     </div>
 </div>
