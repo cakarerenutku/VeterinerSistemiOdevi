@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerSistemiOdevi.Data;
 using VeterinerSistemiOdevi.Models.Entities;
@@ -34,6 +34,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<IKlinikService, KlinikService>();
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
 builder.Services.AddScoped<IRandevuService, RandevuService>();
+builder.Services.AddScoped<IMcpToolService, McpToolService>();
 
 builder.Services.AddControllersWithViews();
 

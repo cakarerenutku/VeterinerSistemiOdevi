@@ -1,0 +1,172 @@
+﻿@using VeterinerSistemiOdevi.Models.DTOs
+@{
+    ViewData["Title"] = "AI Randevu ve Sağlık Asistanı";
+    string ilkHayvan = ViewBag.IlkHayvanAdi ?? "Pamuk";
+    string ilkHizmet = ViewBag.IlkHizmetAdi ?? "genel muayene";
+    var araclar = ViewBag.McpAraclari as List<McpAracTanimiDto> ?? new List<McpAracTanimiDto>();
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                <span><i class="bi bi-robot text-info me-2"></i>VetKlinik Yapay Zekâ Asistanı (MCP Destekli)</span>
+                <span class="badge bg-success">Çevrimiçi</span>
+            </div>
+
+            <div id="chatBox" class="card-body" style="height: 430px; overflow-y: auto; background-color: #f8fafc;">
+                <div class="mb-3">
+                    <div class="p-3 rounded-3 bg-white border shadow-sm">
+                        <strong class="text-success d-block mb-1"><i class="bi bi-stars me-1"></i>VetKlinik AI</strong>
+                        Merhaba! Aşağıdaki hızlı komutlardan birine tıklayabilir veya doğal dilde sorunuzu yazabilirsiniz.
+                        Sistem arka planda ilgili <strong>MCP aracını</strong> çalıştırarak gerçek verilerinizle yanıt verir.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-white">
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary quick-prompt"
+                            data-prompt="Klinikteki hizmetleri ve veteriner hekimleri listele">
+                        Hizmetler & Hekimler
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-primary quick-prompt"
+                            data-prompt="@ilkHayvan için aşı takvimini göster">
+                        @ilkHayvan Aşı Takvimi
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-success quick-prompt"
+                            data-prompt="Yarın için @ilkHizmet uygun saatlerini getir">
+                        Yarınki Uygun Saatler
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-dark quick-prompt"
+                            data-prompt="@ilkHayvan için yarın 10:00 @ilkHizmet randevusu oluştur">
+                        Otomatik Randevu Al
+                    </button>
+                </div>
+
+                <form id="chatForm" class="input-group">
+                    <input type="text" id="userMessage" class="form-control"
+                           placeholder="Örn: Yarın saat 11:00 için genel muayene uygun mu?" required />
+                    <button type="submit" id="sendBtn" class="btn btn-success px-4">
+                        <i class="bi bi-send me-1"></i> Gönder
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <i class="bi bi-tools text-primary me-1"></i> Aktif MCP Araçları
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">
+                    Asistan aşağıdaki MCP araçlarını ortak servis katmanı üzerinden çağırır:
+                </p>
+                <div class="list-group list-group-flush">
+                    @foreach (var tool in araclar)
+                    {
+                        <div class="list-group-item px-0">
+                            <code class="fw-bold text-success">@tool.Name</code>
+                            <p class="small text-muted mb-0 mt-1">@tool.Description</p>
+                        </div>
+                    }
+                </div>
+                <hr />
+                <a href="/api/mcp/tools" target="_blank" class="btn btn-sm btn-outline-dark w-100">
+                    <i class="bi bi-filetype-json me-1"></i> MCP Tool Şemasını Gör (JSON)
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const chatBox = document.getElementById('chatBox');
+        const chatForm = document.getElementById('chatForm');
+        const userMessageInput = document.getElementById('userMessage');
+        const sendBtn = document.getElementById('sendBtn');
+
+        function appendUserMessage(text) {
+            const div = document.createElement('div');
+            div.className = 'mb-3 d-flex justify-content-end';
+            div.innerHTML = `<div class="p-3 rounded-3 bg-success text-white shadow-sm" style="max-width: 80%;">${escapeHtml(text)}</div>`;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function appendBotMessage(data) {
+            const div = document.createElement('div');
+            div.className = 'mb-3';
+
+            let mcpBadge = '';
+            if (data.kullanilanArac) {
+                mcpBadge = `
+                    <details class="mt-2 small">
+                        <summary class="text-primary" style="cursor:pointer;">
+                            <i class="bi bi-cpu me-1"></i>Çalıştırılan MCP Aracı: <strong>${escapeHtml(data.kullanilanArac)}</strong>
+                        </summary>
+                        <pre class="bg-light p-2 rounded border mt-1 mb-0" style="max-height:180px; overflow:auto; font-size:0.75rem;">${escapeHtml(data.aracCiktisiJson || '')}</pre>
+                    </details>`;
+            }
+
+            const formattedText = escapeHtml(data.yanit).replace(/\n/g, '<br>');
+            div.innerHTML = `
+                <div class="p-3 rounded-3 bg-white border shadow-sm" style="max-width: 88%;">
+                    <strong class="text-success d-block mb-1"><i class="bi bi-robot me-1"></i>VetKlinik AI</strong>
+                    <div>${formattedText}</div>
+                    ${mcpBadge}
+                </div>`;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        async function sendPrompt(text) {
+            appendUserMessage(text);
+            userMessageInput.value = '';
+            sendBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/mcp/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mesaj: text })
+                });
+
+                if (!response.ok) {
+                    appendBotMessage({ yanit: 'İstek işlenirken bir hata oluştu (HTTP ' + response.status + ').' });
+                } else {
+                    const data = await response.json();
+                    appendBotMessage(data);
+                }
+            } catch (err) {
+                appendBotMessage({ yanit: 'Sunucuya bağlanılamadı.' });
+            } finally {
+                sendBtn.disabled = false;
+                userMessageInput.focus();
+            }
+        }
+
+        chatForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const text = userMessageInput.value.trim();
+            if (text) sendPrompt(text);
+        });
+
+        document.querySelectorAll('.quick-prompt').forEach(btn => {
+            btn.addEventListener('click', function () {
+                sendPrompt(this.getAttribute('data-prompt'));
+            });
+        });
+    </script>
+}

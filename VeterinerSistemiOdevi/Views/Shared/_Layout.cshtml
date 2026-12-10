@@ -68,6 +68,15 @@
                                 </a>
                             </li>
                         }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Asistan" ? "active-tab" : "")"
+                                   asp-controller="Asistan" asp-action="Index">
+                                    <i class="bi bi-robot me-1"></i> AI Asistan
+                                </a>
+                            </li>
+                        }
                     </ul>
 
                     <ul class="navbar-nav align-items-lg-center gap-2 mt-2 mt-lg-0">
