@@ -106,5 +106,22 @@ namespace VeterinerSistemiOdevi.Controllers
 
             return View(detay);
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> IptalEt(int id)
+        {
+            var sonuc = await _randevuService.RandevuIptalEtAsync(
+                id,
+                KullaniciIdGetir(),
+                User.IsInRole("Admin"));
+
+            if (!sonuc.Basarili)
+                TempData["Hata"] = sonuc.Mesaj;
+            else
+                TempData["Basari"] = sonuc.Mesaj;
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

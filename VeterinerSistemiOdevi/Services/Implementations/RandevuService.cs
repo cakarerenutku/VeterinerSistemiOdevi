@@ -52,21 +52,24 @@ namespace VeterinerSistemiOdevi.Services.Implementations
                         var adayBaslangic = gunBaslangic.Add(imlec);
                         var adayBitis = adayBaslangic.Add(hizmetSuresi);
 
-                        bool cakisiyor = vet.Randevular.Any(r =>
-                            r.RandevuBaslangic < adayBitis &&
-                            adayBaslangic < r.RandevuBaslangic.AddMinutes(r.SureDakika));
-
-                        if (!cakisiyor)
+                        if (adayBaslangic > DateTime.Now)
                         {
-                            sonuc.Add(new UygunSaatDto
+                            bool cakisiyor = vet.Randevular.Any(r =>
+                                r.RandevuBaslangic < adayBitis &&
+                                adayBaslangic < r.RandevuBaslangic.AddMinutes(r.SureDakika));
+
+                            if (!cakisiyor)
                             {
-                                VeterinerId = vet.Id,
-                                VeterinerAdi = vet.ApplicationUser?.AdSoyad ?? "Veteriner Hekim",
-                                UzmanlikAlani = vet.UzmanlikAlani,
-                                Tarih = gunBaslangic,
-                                BaslangicSaati = imlec.ToString(@"hh\:mm"),
-                                BitisSaati = (imlec + hizmetSuresi).ToString(@"hh\:mm")
-                            });
+                                sonuc.Add(new UygunSaatDto
+                                {
+                                    VeterinerId = vet.Id,
+                                    VeterinerAdi = vet.ApplicationUser?.AdSoyad ?? "Veteriner Hekim",
+                                    UzmanlikAlani = vet.UzmanlikAlani,
+                                    Tarih = gunBaslangic,
+                                    BaslangicSaati = imlec.ToString(@"hh\:mm"),
+                                    BitisSaati = (imlec + hizmetSuresi).ToString(@"hh\:mm")
+                                });
+                            }
                         }
 
                         imlec = imlec.Add(TimeSpan.FromMinutes(30));
@@ -79,6 +82,9 @@ namespace VeterinerSistemiOdevi.Services.Implementations
 
         public async Task<IslemSonucu<RandevuDetayDto>> RandevuOlusturAsync(RandevuOlusturDto dto, string sahipId)
         {
+            if (dto.RandevuBaslangic <= DateTime.Now)
+                return IslemSonucu<RandevuDetayDto>.Hata("Geçmiş bir tarih veya saat için randevu oluşturulamaz.");
+
             var hayvan = await _context.EvcilHayvanlar
                 .FirstOrDefaultAsync(e => e.Id == dto.EvcilHayvanId && e.SahipId == sahipId);
             if (hayvan == null)
@@ -224,6 +230,27 @@ namespace VeterinerSistemiOdevi.Services.Implementations
             return IslemSonucu<bool>.Tamam(true, "Randevu durumu güncellendi.");
         }
 
+        public async Task<IslemSonucu<bool>> RandevuIptalEtAsync(int randevuId, string kullaniciId, bool adminMi)
+        {
+            var randevu = await _context.Randevular.FindAsync(randevuId);
+            if (randevu == null)
+                return IslemSonucu<bool>.Hata("İptal edilecek randevu bulunamadı.");
+
+            if (!adminMi && randevu.SahipId != kullaniciId)
+                return IslemSonucu<bool>.Hata("Bu randevuyu iptal etme yetkiniz bulunmamaktadır.");
+
+            if (randevu.Durum != RandevuDurumu.Bekliyor)
+                return IslemSonucu<bool>.Hata("Yalnızca onay bekleyen randevular iptal edilebilir.");
+
+            if (randevu.RandevuBaslangic <= DateTime.Now)
+                return IslemSonucu<bool>.Hata("Randevu zamanı geçtiği için iptal işlemi yapılamaz.");
+
+            randevu.Durum = RandevuDurumu.IptalEdildi;
+            await _context.SaveChangesAsync();
+
+            return IslemSonucu<bool>.Tamam(true, "Randevunuz başarıyla iptal edildi.");
+        }
+
         public async Task<List<HizmetCiroRaporDto>> HizmetCiroRaporuGetirAsync()
         {
             return await _context.Randevular
@@ -257,4 +284,4 @@ namespace VeterinerSistemiOdevi.Services.Implementations
             });
         }
     }
-} 
+}
