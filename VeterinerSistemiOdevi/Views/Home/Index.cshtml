@@ -3,41 +3,50 @@
 }
 
 <div class="hero-vet mb-5">
-    <div class="row align-items-center">
-        <div class="col-lg-8">
-            <span class="badge bg-white text-dark mb-2 px-3 py-2 rounded-pill fw-semibold">
-                <i class="bi bi-shield-check text-success me-1"></i> Dijital Veteriner Klinik Yönetimi
+    <div class="row align-items-center g-4 position-relative">
+        <div class="col-lg-7">
+            <span class="badge bg-white text-dark mb-3 px-3 py-2 rounded-pill fw-semibold shadow-sm">
+                <i class="bi bi-shield-check text-success me-1"></i> Dijital Veteriner Klinik &amp; AI Asistan
             </span>
             <h1 class="display-5 fw-bold mb-3">Evcil Dostlarınız İçin Hızlı ve Güvenli Sağlık Takibi</h1>
-            <p class="lead mb-4 opacity-90">
-                Uzman veteriner hekimlerimizden çakışmasız online randevu alın, aşı takvimlerini tek ekrandan takip edin ve muayene geçmişine dilediğiniz an ulaşın.
+            <p class="lead mb-4 text-white text-opacity-75">
+                Uzman veteriner hekimlerimizden çakışmasız online randevu alın, aşı takvimlerini tek ekrandan yönetin ve yapay zekâ asistanıyla işlemlerinizi saniyeler içinde tamamlayın.
             </p>
 
             <div class="d-flex flex-wrap gap-2">
                 @if (User.IsInRole("Admin"))
                 {
-                    <a asp-controller="Admin" asp-action="Index" class="btn btn-light btn-lg fw-semibold px-4">
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-light btn-lg fw-semibold px-4 shadow-sm">
                         <i class="bi bi-speedometer2 me-1"></i> Yönetim Paneline Geç
+                    </a>
+                    <a asp-controller="Asistan" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-stars me-1"></i> AI Asistan
                     </a>
                 }
                 else if (User.IsInRole("Veteriner"))
                 {
-                    <a asp-controller="VeterinerPanel" asp-action="Index" class="btn btn-light btn-lg fw-semibold px-4">
+                    <a asp-controller="VeterinerPanel" asp-action="Index" class="btn btn-light btn-lg fw-semibold px-4 shadow-sm">
                         <i class="bi bi-clipboard2-pulse me-1"></i> Randevularımı Görüntüle
+                    </a>
+                    <a asp-controller="Asistan" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-stars me-1"></i> AI Asistan
                     </a>
                 }
                 else if (User.IsInRole("Uye"))
                 {
-                    <a asp-controller="Randevu" asp-action="Olustur" class="btn btn-light btn-lg fw-semibold px-4">
+                    <a asp-controller="Randevu" asp-action="Olustur" class="btn btn-light btn-lg fw-semibold px-4 shadow-sm">
                         <i class="bi bi-calendar-plus me-1"></i> Hemen Randevu Al
                     </a>
                     <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
                         <i class="bi bi-suit-heart me-1"></i> Evcil Hayvanlarım
                     </a>
+                    <a asp-controller="Asistan" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-stars me-1"></i> AI Asistan
+                    </a>
                 }
                 else
                 {
-                    <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg fw-semibold px-4">
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg fw-semibold px-4 shadow-sm">
                         <i class="bi bi-person-plus me-1"></i> Ücretsiz Üye Ol
                     </a>
                     <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg px-4">
@@ -46,49 +55,136 @@
                 }
             </div>
         </div>
-        <div class="col-lg-4 text-center d-none d-lg-block">
-            <i class="bi bi-hospital" style="font-size: 8.5rem; opacity: 0.85;"></i>
+
+        <div class="col-lg-5">
+            <div class="hero-glass-card">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="fw-semibold small text-uppercase tracking-wider text-white-50">
+                        <i class="bi bi-activity me-1"></i> Akıllı Klinik Altyapısı
+                    </span>
+                    <span class="badge bg-success">Aktif</span>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    <div class="hero-glass-item">
+                        <div class="bg-success bg-opacity-25 text-white rounded-3 p-2">
+                            <i class="bi bi-clock-history fs-5"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold small">Gerçek Zamanlı Müsaitlik</div>
+                            <div class="text-white-50" style="font-size: 0.8rem;">Hekim takvimi ve hizmet süresine göre otomatik slot hesabı</div>
+                        </div>
+                    </div>
+                    <div class="hero-glass-item">
+                        <div class="bg-info bg-opacity-25 text-white rounded-3 p-2">
+                            <i class="bi bi-robot fs-5"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold small">MCP Destekli AI Asistan</div>
+                            <div class="text-white-50" style="font-size: 0.8rem;">Doğal dille aşı takvimi sorgulama ve randevu planlama</div>
+                        </div>
+                    </div>
+                    <div class="hero-glass-item">
+                        <div class="bg-warning bg-opacity-25 text-white rounded-3 p-2">
+                            <i class="bi bi-lock-fill fs-5"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold small">Güvenli Hasta Kayıtları</div>
+                            <div class="text-white-50" style="font-size: 0.8rem;">Rol tabanlı erişim ve IDOR korumalı sağlık geçmişi</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
 
-<div class="row g-4">
-    <div class="col-md-4">
-        <div class="card h-100 stat-card p-3">
+<div class="row g-4 mb-5">
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 stat-card p-2">
             <div class="card-body">
                 <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-3 p-3 mb-3">
                     <i class="bi bi-calendar2-check fs-3"></i>
                 </div>
-                <h5 class="card-title fw-bold">Akıllı Randevu Sistemi</h5>
-                <p class="card-text text-muted">
+                <h5 class="card-title fw-bold">Akıllı Randevu</h5>
+                <p class="card-text text-muted small">
                     Hekimlerin çalışma saatlerine ve hizmet sürelerine göre yalnızca gerçekten müsait olan saat aralıklarını görüntüleyin.
                 </p>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 stat-card p-3">
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 stat-card p-2">
             <div class="card-body">
                 <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-3 p-3 mb-3">
                     <i class="bi bi-shield-plus fs-3"></i>
                 </div>
                 <h5 class="card-title fw-bold">Dijital Aşı Takvimi</h5>
-                <p class="card-text text-muted">
+                <p class="card-text text-muted small">
                     Kedi, köpek ve diğer tüm dostlarınızın geçmiş aşılarını ve yaklaşan doz tarihlerini eksiksiz kayıt altında tutun.
                 </p>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 stat-card p-3">
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 stat-card p-2">
+            <div class="card-body">
+                <div class="d-inline-flex align-items-center justify-content-center bg-info bg-opacity-10 text-info rounded-3 p-3 mb-3">
+                    <i class="bi bi-stars fs-3"></i>
+                </div>
+                <h5 class="card-title fw-bold">AI Klinik Asistanı</h5>
+                <p class="card-text text-muted small">
+                    Sohbet ekranından uygun hekim saatlerini sorgulayın, aşı durumunu kontrol edin ve tek mesajla randevu oluşturun.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 stat-card p-2">
             <div class="card-body">
                 <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-3 p-3 mb-3">
                     <i class="bi bi-file-earmark-medical fs-3"></i>
                 </div>
-                <h5 class="card-title fw-bold">Klinik Muayene Geçmişi</h5>
-                <p class="card-text text-muted">
-                    Tamamlanan muayenelerin ardından veteriner hekiminizin düştüğü sağlık notlarına profilinizden her zaman erişin.
+                <h5 class="card-title fw-bold">Muayene Geçmişi</h5>
+                <p class="card-text text-muted small">
+                    Tamamlanan muayenelerin ardından veteriner hekiminizin düştüğü klinik sağlık notlarına dilediğiniz an erişin.
                 </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 p-4 mb-2">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-4">
+            <span class="text-uppercase fw-bold small" style="color: #0d9488;">3 Adımda Kolay Kullanım</span>
+            <h4 class="fw-bold mt-1 mb-2">Saniyeler İçinde Randevunuzu Planlayın</h4>
+            <p class="text-muted small mb-0">
+                Karmaşık telefon trafiğine gerek kalmadan tüm klinik işlemlerinizi çevrimiçi yönetin.
+            </p>
+        </div>
+        <div class="col-lg-8">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="p-3 rounded-4 bg-light h-100">
+                        <span class="step-badge mb-2">1</span>
+                        <h6 class="fw-bold mb-1">Dostunuzu Ekleyin</h6>
+                        <p class="text-muted small mb-0">Evcil hayvanınızın tür, ırk ve yaş bilgilerini profilinize kaydedin.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-4 bg-light h-100">
+                        <span class="step-badge mb-2">2</span>
+                        <h6 class="fw-bold mb-1">Hekim &amp; Saat Seçin</h6>
+                        <p class="text-muted small mb-0">İhtiyacınız olan hizmeti seçerek yalnızca boş olan saatleri listeleyin.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-4 bg-light h-100">
+                        <span class="step-badge mb-2">3</span>
+                        <h6 class="fw-bold mb-1">Süreci Takip Edin</h6>
+                        <p class="text-muted small mb-0">Onay durumunu, aşı tarihlerini ve muayene notlarını tek yerden izleyin.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

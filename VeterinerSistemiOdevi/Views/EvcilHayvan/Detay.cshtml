@@ -1,5 +1,6 @@
 ﻿@model VeterinerSistemiOdevi.Models.Entities.EvcilHayvan
 @using VeterinerSistemiOdevi.Models.DTOs
+@using VeterinerSistemiOdevi.Models.Enums
 @{
     ViewData["Title"] = $"{Model.Ad} - Sağlık ve Aşı Takvimi";
     var asiTakvimi = ViewBag.AsiTakvimi as List<AsiTakvimiDto> ?? new List<AsiTakvimiDto>();
@@ -112,8 +113,8 @@
         </div>
 
         <div class="card shadow-sm">
-            <div class="card-header bg-dark text-white">
-                <h5 class="mb-0">Muayene ve Randevu Geçmişi</h5>
+            <div class="card-header bg-dark">
+                <h5 class="mb-0" style="color: #2dd4bf;">Muayene ve Randevu Geçmişi</h5>
             </div>
             <div class="card-body">
                 @if (!Model.Randevular.Any())
@@ -122,7 +123,7 @@
                 }
                 else
                 {
-                    <table class="table table-sm table-striped mb-0">
+                    <table class="table table-sm table-striped align-middle mb-0">
                         <thead>
                             <tr>
                                 <th>Tarih</th>
@@ -134,10 +135,25 @@
                         <tbody>
                             @foreach (var r in Model.Randevular.OrderByDescending(x => x.RandevuBaslangic))
                             {
+                                bool tarihiGecti = r.Durum == RandevuDurumu.Bekliyor && r.RandevuBaslangic <= DateTime.Now;
+
+                                var rozet = tarihiGecti
+                                    ? "bg-danger"
+                                    : r.Durum switch
+                                    {
+                                        RandevuDurumu.Bekliyor => "bg-warning text-dark",
+                                        RandevuDurumu.Onaylandi => "bg-success",
+                                        RandevuDurumu.Tamamlandi => "bg-primary",
+                                        RandevuDurumu.IptalEdildi => "bg-secondary",
+                                        _ => "bg-danger"
+                                    };
+
+                                var durumMetni = tarihiGecti ? "Tarihi Geçti" : r.Durum.ToString();
+
                                 <tr>
                                     <td>@r.RandevuBaslangic.ToString("dd.MM.yyyy HH:mm")</td>
                                     <td>@(r.Hizmet?.Ad ?? "-")</td>
-                                    <td><span class="badge bg-primary">@r.Durum</span></td>
+                                    <td><span class="badge @rozet">@durumMetni</span></td>
                                     <td>@(string.IsNullOrWhiteSpace(r.MuayeneNotu) ? "-" : r.MuayeneNotu)</td>
                                 </tr>
                             }

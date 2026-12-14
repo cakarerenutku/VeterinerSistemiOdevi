@@ -17,18 +17,18 @@
     <header>
         <nav class="navbar navbar-expand-lg navbar-vet sticky-top mb-4">
             <div class="container">
-                <a class="navbar-brand fw-bold d-flex align-items-center text-dark" asp-controller="Home" asp-action="Index">
-                    <span class="badge bg-success me-2 p-2 rounded-3">
+                <a class="navbar-brand d-flex align-items-center text-dark" asp-controller="Home" asp-action="Index">
+                    <span class="brand-icon-box me-2">
                         <i class="bi bi-heart-pulse-fill fs-5"></i>
                     </span>
                     <span>Vet<span style="color:#0d9488;">Klinik</span></span>
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
                         aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Menüyü Aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1 ms-lg-3">
+                    <ul class="navbar-nav flex-grow-1 ms-lg-3 gap-1">
                         <li class="nav-item">
                             <a class="nav-link @(currentController == "Home" ? "active-tab" : "")"
                                asp-controller="Home" asp-action="Index">
@@ -73,17 +73,17 @@
                             <li class="nav-item">
                                 <a class="nav-link @(currentController == "Asistan" ? "active-tab" : "")"
                                    asp-controller="Asistan" asp-action="Index">
-                                    <i class="bi bi-robot me-1"></i> AI Asistan
+                                    <i class="bi bi-stars me-1 text-teal"></i> AI Asistan
                                 </a>
                             </li>
                         }
                     </ul>
 
-                    <ul class="navbar-nav align-items-lg-center gap-2 mt-2 mt-lg-0">
+                    <ul class="navbar-nav align-items-lg-center gap-2 mt-3 mt-lg-0">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <span class="badge bg-light text-dark border px-3 py-2 rounded-pill">
+                                <span class="badge bg-light text-dark border px-3 py-2 rounded-pill shadow-sm">
                                     <i class="bi bi-person-circle text-success me-1"></i>@User.Identity.Name
                                 </span>
                             </li>
@@ -103,7 +103,7 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="btn btn-success btn-sm rounded-pill px-3" asp-controller="Account" asp-action="Register">
+                                <a class="btn btn-primary btn-sm rounded-pill px-3" asp-controller="Account" asp-action="Register">
                                     Üye Ol
                                 </a>
                             </li>
@@ -122,7 +122,7 @@
 
     <footer class="bg-white border-top text-muted mt-auto py-3">
         <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center small">
-            <span>&copy; 2026 <strong>VetKlinik</strong> - Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
+            <span>&copy; 2026 <strong>VetKlinik</strong> — Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
             <span class="text-secondary">Sağlıklı Patiler, Mutlu Yarınlar</span>
         </div>
     </footer>
